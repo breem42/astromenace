@@ -421,6 +421,7 @@ void vw_SetViewport(GLint x, GLint y, GLsizei width, GLsizei height, eOrigin Ori
 void vw_GetViewport(float *x = nullptr, float *y = nullptr, float *width = nullptr, float *height = nullptr);
 // Get viewport data.
 void vw_GetViewport(int *x = nullptr, int *y = nullptr, int *width = nullptr, int *height = nullptr);
+void vw_GetLetterboxViewport(int *x, int *width);
 // Set depth range.
 void vw_DepthRange(GLdouble zNear, GLdouble zFar);
 // Resize scene.

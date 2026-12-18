@@ -56,6 +56,14 @@ void vw_Start2DMode(GLdouble zNear, GLdouble zFar)
     float tmpViewportX, tmpViewportY, tmpViewportWidth, tmpViewportHeight;
     vw_GetViewport(&tmpViewportX, &tmpViewportY, &tmpViewportWidth, &tmpViewportHeight);
 
+    // The letterbox offset is a physical screen position, not part of the
+    // game's logical 2D coordinate system.
+    int LetterboxX, LetterboxWidth;
+    vw_GetLetterboxViewport(&LetterboxX, &LetterboxWidth);
+    if (LetterboxWidth > 0) {
+        tmpViewportX -= LetterboxX;
+    }
+
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();

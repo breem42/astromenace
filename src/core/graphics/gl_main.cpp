@@ -72,6 +72,9 @@ SDL_GLContext GLContext{nullptr};
 std::shared_ptr<sFBO> MainFBO{};
 // resolve FBO (for blit main FBO with multisample)
 std::shared_ptr<sFBO> ResolveFBO{};
+int LetterboxViewportX{0};
+int LetterboxViewportWidth{0};
+int LetterboxTargetWidth{0};
 
 } // unnamed namespace
 
@@ -371,6 +374,32 @@ void vw_BeginRendering(int mask)
 {
     vw_BindFBO(MainFBO);
 
+    int DrawableWidth, DrawableHeight;
+    SDL_GL_GetDrawableSize(SDLWindow, &DrawableWidth, &DrawableHeight);
+
+    // Preserve the game's supported 16:9 scene on wider fullscreen displays.
+    // The bars are part of MainFBO, so the normal final blit presents them too.
+    int TargetWidth{DrawableWidth};
+    int TargetHeight{DrawableHeight};
+    if (MainFBO) {
+        TargetWidth = MainFBO->Width.i();
+        TargetHeight = MainFBO->Height.i();
+    }
+
+    constexpr float MaxAspectRatio{16.0f / 9.0f};
+    if ((SDL_GetWindowFlags(SDLWindow) & SDL_WINDOW_FULLSCREEN)
+        && static_cast<float>(TargetWidth) / TargetHeight > MaxAspectRatio) {
+        LetterboxTargetWidth = TargetWidth;
+        LetterboxViewportWidth = static_cast<int>(TargetHeight * MaxAspectRatio);
+        LetterboxViewportX = (TargetWidth - LetterboxViewportWidth) / 2;
+        glViewport(LetterboxViewportX, 0, LetterboxViewportWidth, TargetHeight);
+    } else {
+        LetterboxTargetWidth = 0;
+        LetterboxViewportX = 0;
+        LetterboxViewportWidth = 0;
+        glViewport(0, 0, TargetWidth, TargetHeight);
+    }
+
     vw_Clear(mask);
 
     glMatrixMode(GL_MODELVIEW);
@@ -442,10 +471,18 @@ void vw_SetViewport(GLint x, GLint y, GLsizei width, GLsizei height, eOrigin Ori
 {
     assert(SDLWindow);
 
+    // Menu preview viewports are specified relative to the game's 16:9 area.
+    // Keep them inside that area when the main scene is letterboxed.
+    if (Origin == eOrigin::upper_left && LetterboxViewportWidth > 0
+        && !(x == LetterboxViewportX && width == LetterboxViewportWidth)
+        && !(x == 0 && width == LetterboxTargetWidth)) {
+        x += LetterboxViewportX;
+    }
+
     if (Origin == eOrigin::upper_left) {
-        int SDLWindowWidth, SDLWindowHeight;
-        SDL_GetWindowSize(SDLWindow, &SDLWindowWidth, &SDLWindowHeight);
-        y = SDLWindowHeight - y - height;
+        int DrawableHeight;
+        SDL_GL_GetDrawableSize(SDLWindow, nullptr, &DrawableHeight);
+        y = DrawableHeight - y - height;
     }
 
     glViewport(x, y, width, height);
@@ -492,6 +529,19 @@ void vw_GetViewport(int *x, int *y, int *width, int *height)
     }
     if (height) {
         *height = buff[3];
+    }
+}
+
+/*
+ * Get the letterbox viewport origin and width, or zero when letterboxing is off.
+ */
+void vw_GetLetterboxViewport(int *x, int *width)
+{
+    if (x) {
+        *x = LetterboxViewportX;
+    }
+    if (width) {
+        *width = LetterboxViewportWidth;
     }
 }
 

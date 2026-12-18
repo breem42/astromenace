@@ -106,8 +106,9 @@ static bool AllowedAspectRatio(const sViewSize &ViewSize)
 {
     float tmpAspectRatio = static_cast<float>(ViewSize.Width) / static_cast<float>(ViewSize.Height);
 
-    // only aspect ratio from 5:4 to 16:9 are allowed
-    if (tmpAspectRatio > 1.24f && tmpAspectRatio < 1.78f) {
+    // Keep the minimum supported ratio. Wider displays are letterboxed by
+    // the renderer so that missions do not expose additional scene area.
+    if (tmpAspectRatio > 1.24f) {
         return true;
     }
 
@@ -119,15 +120,8 @@ static bool AllowedAspectRatio(const sViewSize &ViewSize)
  */
 static bool GetDisplaySize(sViewSize &ViewSize)
 {
-    SDL_Rect DisplayBounds;
-    if (SDL_GetDisplayBounds(DisplayIndex, &DisplayBounds) == 0) {
-        ViewSize.Width = DisplayBounds.w;
-        ViewSize.Height = DisplayBounds.h;
-        return true;
-    } else {
-        std::cerr << __func__ << "(): " << "SDL_GetDisplayBounds() failed: " << SDL_GetError() << "\n";
-    }
-
+    // Display mode dimensions describe the physical resolution. Display
+    // bounds may be DPI-scaled on Windows (for example, 2752x1152 at 125%).
     SDL_DisplayMode DisplayMode;
     if (SDL_GetDesktopDisplayMode(DisplayIndex, &DisplayMode) == 0) {
         ViewSize.Width = DisplayMode.w;
@@ -135,6 +129,15 @@ static bool GetDisplaySize(sViewSize &ViewSize)
         return true;
     } else {
         std::cerr << __func__ << "(): " << "SDL_GetDesktopDisplayMode() failed: " << SDL_GetError() << "\n";
+    }
+
+    SDL_Rect DisplayBounds;
+    if (SDL_GetDisplayBounds(DisplayIndex, &DisplayBounds) == 0) {
+        ViewSize.Width = DisplayBounds.w;
+        ViewSize.Height = DisplayBounds.h;
+        return true;
+    } else {
+        std::cerr << __func__ << "(): " << "SDL_GetDisplayBounds() failed: " << SDL_GetError() << "\n";
     }
 
     return false;

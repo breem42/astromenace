@@ -1,64 +1,25 @@
 # AstroMenace
 
-* [Installation (Windows, macOS, Linux)](https://github.com/viewizard/astromenace#installation)
-* [Build (Windows)](https://github.com/viewizard/astromenace#build-windows)
-* [Build (macOS, Linux, BSD)](https://github.com/viewizard/astromenace#build-macos-linux-bsd)
+* [Build (Windows)](#build-windows)
+* [Build (macOS, Linux, BSD)](#build-macos-linux-bsd)
+* [Installation (Windows)](#installation)
 
 ---
+# This is a quick and dirty fork of AstroMenace 1.4.3 made using ChatGPT "Luna". The excellent tean at Viewizard won't support this code and I am not supporting it either. You have been warned.
+
+That said, it works pretty well for me. :^)
+
+If you have gotten this far you probably already know what a great game AstroMenace is. If you don't, check out the [AstroMenace website](https://viewizard.com/).
 
 [AstroMenace on YouTube, a video is worth a thousand words.](https://www.youtube.com/watch?v=ysY9vKKisbo&index=1&list=PLrWi_GXhwHyznYT19oAQL4zNldlVXFlj2)
 
-Immerse into a decisive battle against tons of cunning foes, face the terrifying bosses, and protect your homeland throughout 15 diverse levels of the game. The hardcore gameplay of AstroMenace, packed with pure non-stop action, will become a full-scale test for your basic instinct of survival.
-
-<p align="center">
-  <img src="./share/preview1.png" alt="preview"/>
-</p>
-
-The game provides a wide variety of armaments and weapon upgrades for discharging retributive wrath upon hordes of enemies. It also has numerous improvements for enhancing the defensive abilities of your spaceship. Collect money during combat and invest it into turning your spaceship into an ultimate weapon of mass destruction.
-
-<p align="center">
-  <img src="./share/preview2.png" alt="preview"/>
-</p>
-
-More information and screenshots can be found at [AstroMenace website](https://viewizard.com/).
-
-## Installation
-
-Installer for Windows can be found in [Releases](https://github.com/viewizard/astromenace/releases).
-
-Almost all popular Linux distros, Flatpak, and Snap already have a stable version of the game in their repositories. Install the "astromenace" package with your distro's package manager.
-
-[![latest packaged version(s)](https://repology.org/badge/latest-versions/astromenace.svg)](https://repology.org/metapackage/astromenace) [![Packaging status](https://repology.org/badge/tiny-repos/astromenace.svg)](https://repology.org/metapackage/astromenace)
-
-#### Debian/Ubuntu and derivatives
-```
-sudo apt-get install astromenace
-```
-
-#### OpenSuse
-```
-sudo zypper install astromenace
-```
-
-#### Fedora
-```
-sudo yum install astromenace
-```
-
-#### Gentoo
-```
-sudo emerge astromenace
-```
-
-#### Flatpak
-AstroMenace available as a [Flatpak](https://flatpak.org) package from
-[FlatHub](https://flathub.org/apps/com.viewizard.AstroMenace).
-
-#### Snap
-
-AstroMenace available as a ***snap*** package on [Canonical Snapcraft](https://snapcraft.io/astromenace).
+This fork is targeted at making the Windows version of AstroMenace run on displays with a resolution higher than FHD, particlarly ultrawide displays. If you build this version and run it on a display that is wider than 16∶9 and turn on "Fullscreen" (Options/Advanced/Video & Audio) the program will detect the display resolution and create a viewport with the full display height, which has dimensions which are 16:9. There will be black bars to the left and right.
 
 ## Build (Windows)
+
+To make things easier for myself I have it building via VSCode. If you have VSCcode and MSYS2 installed, adjust the contents of CMakePresets.json to match your MSYS2 installation path and build type. Note that I use "ucrt64". You don't have to.
+
+*What follows are the instructions from the original readme tweaked so that the prebuilt libraries will be found by wget.*
 
 - Install MSYS2 from https://www.msys2.org (follow step-by-step instructions on the first page in order to install MSYS2)
 
@@ -69,8 +30,11 @@ cd ~/
 ```
 pacman -S git unzip mingw-w64-i686-{toolchain,make,cmake,ninja}
 ```
+*The prebuilt libraries used to be available at http$://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/latest/prebuilt_dep_mingw_32bit.zip*
+
+They can now be dowloaded via:
 ```
-wget https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/latest/prebuilt_dep_mingw_32bit.zip
+wget https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/v3/prebuilt_dep_mingw_32bit.zip
 ```
 ```
 unzip ./prebuilt_dep_mingw_32bit.zip
@@ -82,8 +46,11 @@ cd ~/
 ```
 pacman -S git unzip mingw-w64-x86_64-{toolchain,make,cmake,ninja}
 ```
+*The prebuilt librares used to be available at http$://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/latest/prebuilt_dep_mingw_64bit.zip*
+
+They can be dowloaded via:
 ```
-wget https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/latest/prebuilt_dep_mingw_64bit.zip
+wget https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/v3/prebuilt_dep_mingw_64bit.zip
 ```
 ```
 unzip ./prebuilt_dep_mingw_64bit.zip
@@ -119,88 +86,12 @@ Note, in case of default MSYS2 path, all AstroMenace binary files will be stored
 
 ## Build (macOS, Linux, BSD)
 
-Build dependencies:
-libSDL2 (ver 2.0.5+), libopenal (ver 1.0+), libalut (ver 1.0+), libogg (ver 1.1+), libvorbis (ver 1.1+), freetype (ver 2.1.6+)
+I'm interested to know whether this code can build and work as well on Linux or MacOS as it does for me on Windows. According to ChatGPT it should. If it works for you let me know.
 
+## Installation
 
-The easy way to get up-to-date AstroMenace on your computer:
+I have not tested the Windows installer. The executable "astromenace.exe" will be generated in "\<path to your project directory\>/build/windows-release/" or "build/windows-debug/". To use it
+- first go to the original AstroMenace install directory, typically something like "C:\Program Files\Astromenace"
+- rename the original "astromenace.exe" to some temp name so you can get it back
+- copy your new version to the install directory.
 
-### 1) Make sure all necessary packages with development headers are installed in your system: 
-
-gcc or clang or any compiler with full [ISO/IEC 14882:2011 (C++11)](https://www.iso.org/standard/50372.html) support, cmake, make, git, libsdl2 (or libsdl3 with libsdl2-compat), libogg, libvorbis, openal, alut (freealut), freetype2
-
-#### For macOS:
-Download and install "Command Line Tools for Xcode" or "Xcode".
-Install HomeBrew package manager: https://brew.sh/
-```
-brew install ninja cmake sdl2 git libogg libvorbis freealut freetype
-```
-
-#### For Ubuntu/Mint/Debian:
-```
-sudo apt-get install g++ cmake make ninja-build libsdl2-dev libogg-dev \
-git libvorbis-dev libopenal-dev libalut-dev libfreetype6-dev
-```
-
-#### For Mageia:
-```
-sudo urpmi gcc-c++ ninja cmake make git libsdl2.0-devel libogg-devel \
-libvorbis-devel libopenal-devel libfreealut-devel freetype2-devel
-```
-
-#### For OpenSuse:
-```
-sudo zypper install gcc-c++ ninja cmake make libSDL2-devel libogg-devel \
-git libvorbis-devel openal-soft-devel freealut-devel freetype2-devel
-```
-
-#### For Fedora:
-```
-sudo yum install gcc-c++ cmake make git SDL2-devel libogg-devel libvorbis-devel \
-ninja-build openal-soft-devel freealut-devel freetype-devel linux-libertine-fonts
-```
-
-#### For FreeBSD:
-```
-sudo pkg_add -r -v gcc cmake git ninja sdl20 libogg libvorbis openal freealut freetype2
-```
-
-### 2) Clone git with latest source files
-```
-cd ~/
-```
-```
-git clone https://github.com/viewizard/astromenace.git
-```
-
-### 3) Compile game binary (game data file will be created automatically)
-```
-mkdir ~/astromenace/build
-```
-```
-cd ~/astromenace/build
-```
-```
-cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=$PWD/../bin -DCMAKE_BUILD_TYPE=Release
-```
-```
-cmake --build . --target install
-```
-
-#### Desktop Entry and Icon Installation
-
-On Linux, the build system can optionally install desktop entry and icon files following the Freedesktop standard. This is disabled by default.
-
-The installation includes the desktop entry file and two icons (64x64 and 128x128).
-
-**To enable desktop file installation:**
-```
-cmake .. -DINSTALL_DESKTOP_ENTRY=ON
-```
-
-If needed, the default locations of those files can be overridden via `DESKTOP_FILE_DIR` and `ICON_DIR`.
-
-### 4) Start AstroMenace
-```
-~/astromenace/bin/astromenace
-```

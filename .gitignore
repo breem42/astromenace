@@ -6,3 +6,6 @@ CMakeLists.txt.user
 build
 bin
 
+/.vs
+/prebuilt_dep_mingw_64bit
+/prebuilt_dep_mingw_32bit

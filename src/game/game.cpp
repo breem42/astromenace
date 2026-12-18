@@ -206,9 +206,18 @@ void InitGame()
 
     vw_ResetMouseButtons();
     // set mouse position to center
-    float tmpViewportWidth, tmpViewportHeight;
-    vw_GetViewport(nullptr, nullptr, &tmpViewportWidth, &tmpViewportHeight);
-    SDL_WarpMouseInWindow(reinterpret_cast<SDL_Window*>(vw_GetSDLWindow()), tmpViewportWidth / 2, tmpViewportHeight / 2);
+    float tmpViewportX, tmpViewportY, tmpViewportWidth, tmpViewportHeight;
+    vw_GetViewport(&tmpViewportX, &tmpViewportY, &tmpViewportWidth, &tmpViewportHeight);
+    SDL_Window *Window = reinterpret_cast<SDL_Window*>(vw_GetSDLWindow());
+    int WindowWidth, WindowHeight, DrawableWidth, DrawableHeight;
+    SDL_GetWindowSize(Window, &WindowWidth, &WindowHeight);
+    SDL_GL_GetDrawableSize(Window, &DrawableWidth, &DrawableHeight);
+    const float ScaleX = DrawableWidth > 0 ? static_cast<float>(WindowWidth) / DrawableWidth : 1.0f;
+    const float ScaleY = DrawableHeight > 0 ? static_cast<float>(WindowHeight) / DrawableHeight : 1.0f;
+    SDL_WarpMouseInWindow(reinterpret_cast<SDL_Window*>(vw_GetSDLWindow()),
+                          static_cast<int>((tmpViewportX + tmpViewportWidth / 2) * ScaleX),
+                          static_cast<int>((DrawableHeight - tmpViewportY - tmpViewportHeight / 2)
+                                           * ScaleY));
     SetShowGameCursor(false);
 
     LastMouseXR = 0;

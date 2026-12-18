@@ -27,6 +27,7 @@
 
 #include "../graphics/graphics.h"
 #include "../math/math.h"
+#include "SDL2/SDL.h"
 
 namespace viewizard {
 
@@ -58,17 +59,27 @@ bool MouseLeftDoubleClick{false};
  */
 void vw_GetMousePos(int &X, int &Y)
 {
-    float tmpViewportWidth, tmpViewportHeight;
-    vw_GetViewport(nullptr, nullptr, &tmpViewportWidth, &tmpViewportHeight);
+    float tmpViewportX, tmpViewportY, tmpViewportWidth, tmpViewportHeight;
+    vw_GetViewport(&tmpViewportX, &tmpViewportY, &tmpViewportWidth, &tmpViewportHeight);
+
+    SDL_Window *Window = reinterpret_cast<SDL_Window*>(vw_GetSDLWindow());
+    int WindowWidth, WindowHeight, DrawableWidth, DrawableHeight;
+    SDL_GetWindowSize(Window, &WindowWidth, &WindowHeight);
+    SDL_GL_GetDrawableSize(Window, &DrawableWidth, &DrawableHeight);
+    const float ScaleX = WindowWidth > 0 ? static_cast<float>(DrawableWidth) / WindowWidth : 1.0f;
+    const float ScaleY = WindowHeight > 0 ? static_cast<float>(DrawableHeight) / WindowHeight : 1.0f;
+    const float MousePixelX = MouseX * ScaleX;
+    const float MousePixelY = MouseY * ScaleY;
+    const float ViewportTop = DrawableHeight - tmpViewportY - tmpViewportHeight;
 
     float tmpInternalWidth, tmpInternalHeight;
     if (vw_GetInternalResolution(&tmpInternalWidth, &tmpInternalHeight)) {
         // WARNING probably, we could move mouse position's vatiables to float type (blocked by sRECT)
-        X = static_cast<int>(static_cast<float>(MouseX) * tmpInternalWidth / tmpViewportWidth);
-        Y = static_cast<int>(static_cast<float>(MouseY) * tmpInternalHeight / tmpViewportHeight);
+        X = static_cast<int>((MousePixelX - tmpViewportX) * tmpInternalWidth / tmpViewportWidth);
+        Y = static_cast<int>((MousePixelY - ViewportTop) * tmpInternalHeight / tmpViewportHeight);
     } else {
-        X = MouseX;
-        Y = MouseY;
+        X = static_cast<int>(MousePixelX - tmpViewportX);
+        Y = static_cast<int>(MousePixelY - ViewportTop);
     }
 }
 
@@ -213,11 +224,19 @@ void vw_SetMousePosRel(int X, int Y)
     MouseX += X;
     MouseY += Y;
 
-    int tmpViewportWidth, tmpViewportHeight;
-    vw_GetViewport(nullptr, nullptr, &tmpViewportWidth, &tmpViewportHeight);
+    float tmpViewportX, tmpViewportY, tmpViewportWidth, tmpViewportHeight;
+    vw_GetViewport(&tmpViewportX, &tmpViewportY, &tmpViewportWidth, &tmpViewportHeight);
+    SDL_Window *Window = reinterpret_cast<SDL_Window*>(vw_GetSDLWindow());
+    int WindowWidth, WindowHeight, DrawableWidth, DrawableHeight;
+    SDL_GetWindowSize(Window, &WindowWidth, &WindowHeight);
+    SDL_GL_GetDrawableSize(Window, &DrawableWidth, &DrawableHeight);
+    const float ScaleX = DrawableWidth > 0 ? static_cast<float>(WindowWidth) / DrawableWidth : 1.0f;
+    const float ScaleY = DrawableHeight > 0 ? static_cast<float>(WindowHeight) / DrawableHeight : 1.0f;
 
-    vw_Clamp(MouseX, 0, tmpViewportWidth);
-    vw_Clamp(MouseY, 0, tmpViewportHeight);
+    vw_Clamp(MouseX, static_cast<int>(tmpViewportX * ScaleX),
+             static_cast<int>((tmpViewportX + tmpViewportWidth) * ScaleX));
+    vw_Clamp(MouseY, static_cast<int>((DrawableHeight - tmpViewportY - tmpViewportHeight) * ScaleY),
+             static_cast<int>((DrawableHeight - tmpViewportY) * ScaleY));
 }
 
 /*

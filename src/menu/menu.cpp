@@ -110,11 +110,20 @@ void InitMenu(eMenuStatus NewMenuStatus)
     ShadowMap_SizeSetup(eShadowMapSetup::Menu);
 
     // set mouse on center position
-    float tmpViewportWidth, tmpViewportHeight;
-    vw_GetViewport(nullptr, nullptr, &tmpViewportWidth, &tmpViewportHeight);
+    float tmpViewportX, tmpViewportY, tmpViewportWidth, tmpViewportHeight;
+    vw_GetViewport(&tmpViewportX, &tmpViewportY, &tmpViewportWidth, &tmpViewportHeight);
+    SDL_Window *Window = reinterpret_cast<SDL_Window*>(vw_GetSDLWindow());
+    int WindowWidth, WindowHeight, DrawableWidth, DrawableHeight;
+    SDL_GetWindowSize(Window, &WindowWidth, &WindowHeight);
+    SDL_GL_GetDrawableSize(Window, &DrawableWidth, &DrawableHeight);
+    const float ScaleX = DrawableWidth > 0 ? static_cast<float>(WindowWidth) / DrawableWidth : 1.0f;
+    const float ScaleY = DrawableHeight > 0 ? static_cast<float>(WindowHeight) / DrawableHeight : 1.0f;
     SDL_WarpMouseInWindow(reinterpret_cast<SDL_Window*>(vw_GetSDLWindow()),
-                          static_cast<int>((512.0f + 256.0f) / (GameConfig().InternalWidth / tmpViewportWidth)),
-                          static_cast<int>(384.0f / (GameConfig().InternalHeight / tmpViewportHeight)));
+                          static_cast<int>((tmpViewportX + (512.0f + 256.0f) / (GameConfig().InternalWidth / tmpViewportWidth))
+                                           * ScaleX),
+                          static_cast<int>((DrawableHeight - tmpViewportY - tmpViewportHeight
+                                            + 384.0f / (GameConfig().InternalHeight / tmpViewportHeight))
+                                           * ScaleY));
 
 
 
