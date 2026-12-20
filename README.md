@@ -1,11 +1,13 @@
 # AstroMenace
 
+This is  my first github repo, so please forgive my inevitable mistakes.
+
 * [Build (Windows)](#build-windows)
 * [Build (macOS, Linux, BSD)](#build-macos-linux-bsd)
 * [Installation (Windows)](#installation)
 
 ---
-# This is a quick and dirty fork of AstroMenace 1.4.3 made using ChatGPT "Luna". The excellent team at Viewizard won't support this code and I am not supporting it either. You have been warned.
+# This is a quick and dirty fork of AstroMenace 1.4.3 made using ChatGPT "Luna". Don't expect the excellent team at Viewizard to support this code. I am not supporting it either. You have been warned.
 
 That said, it works pretty well for me. :^)
 
