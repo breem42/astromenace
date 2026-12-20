@@ -21,74 +21,58 @@ The code is posted here with the hope it will be useful to someone. It is releas
 - SIL OPEN FONT LICENSE 1.1
 
 The text of these licences can be found in the "licences" directory.
+
 ## Build (Windows)
 
-To make things easier for myself I have it building via VSCode. If you have VSCcode and MSYS2 installed, adjust the contents of CMakePresets.json to match your MSYS2 installation path and build type. Note that I use "ucrt64". You don't have to.
+The repository includes CMake configure presets for Windows 32-bit and 64-bit Debug and Release builds. Use VS Code with the Microsoft CMake Tools extension to select a preset, configure the project, and build it.
 
-*What follows are the instructions from the original readme tweaked so that the prebuilt libraries will be found by wget.*
+### 1. Install the tools
 
-- Install MSYS2 from https://www.msys2.org (follow step-by-step instructions on the first page in order to install MSYS2)
+- Install [Visual Studio Code](https://code.visualstudio.com/) and the [CMake Tools extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools).
+- Install [MSYS2](https://www.msys2.org/). The supplied 64-bit presets expect its default installation at `C:\msys64` and use the UCRT64 compiler. The 32-bit presets expect an i686 MinGW compiler under `C:\msys64\mingw32`.
+- Open the **MSYS2 UCRT64** terminal and install the compiler, CMake, and Ninja:
 
-**For Windows 32-bit build.** Start `MSYS2` > `MSYS2 MINGW32` terminal session from `Start` menu. Install all necessary packages and download prebuilt dependencies:
-```
-cd ~/
-```
-```
-pacman -S git unzip mingw-w64-i686-{toolchain,make,cmake,ninja}
-```
-The prebuilt libraries used to be available at http$://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/latest/prebuilt_dep_mingw_32bit.zip
-
-They can now be dowloaded via:
-```
-wget https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/v3/prebuilt_dep_mingw_32bit.zip
-```
-```
-unzip ./prebuilt_dep_mingw_32bit.zip
-```
-**For Windows 64-bit build.** Start `MSYS2` > `MSYS2 MINGW64` terminal session from `Start` menu. Install all necessary packages and download prebuilt dependencies:
-```
-cd ~/
-```
-```
-pacman -S git unzip mingw-w64-x86_64-{toolchain,make,cmake,ninja}
-```
-The prebuilt librares used to be available at http$://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/latest/prebuilt_dep_mingw_64bit.zip
-
-They can be dowloaded via:
-```
-wget https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/download/v3/prebuilt_dep_mingw_64bit.zip
-```
-```
-unzip ./prebuilt_dep_mingw_64bit.zip
+```sh
+pacman -S --needed mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
 ```
 
-- Clone git with latest source files
-```
+If MSYS2 is installed elsewhere, update the compiler and `PATH` entries in `CMakePresets.json` to match.
+
+The 32-bit presets also require the matching i686 compiler and Ninja on the configured paths. MSYS2 has been phasing out its 32-bit environments, so an existing compatible installation or another i686 MinGW distribution may be needed; see the [MSYS2 environment notes](https://www.msys2.org/docs/environments/). Update the `windows-32-*` compiler and `PATH` entries in `CMakePresets.json` if your toolchain is elsewhere.
+
+### 2. Get the source and matching dependencies
+
+Clone the repository, or use **File > Open Folder** in VS Code to open an existing checkout:
+
+```sh
 git clone https://github.com/viewizard/astromenace.git
 ```
-- Compile game binary (game data file will be created automatically):
-```
-mkdir ~/astromenace/build
-```
-```
-cd ~/astromenace/build
-```
-**For Windows 32-bit build:**
-```
-cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=$PWD/../bin -DCMAKE_BUILD_TYPE=Release -DDEPS_PATH=$PWD/../../prebuilt_dep_mingw_32bit
-```
-**For Windows 64-bit build:**
-```
-cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=$PWD/../bin -DCMAKE_BUILD_TYPE=Release -DDEPS_PATH=$PWD/../../prebuilt_dep_mingw_64bit
-```
-```
-cmake --build . --target install
-```
-- Create desktop shortcut or start AstroMenace
-```
-~/astromenace/bin/astromenace
-```
-Note, in case of default MSYS2 path, all AstroMenace binary files will be stored in folder `C:\msys64\home\user\astromenace\bin`. You can copy these files to a folder you want and remove MSYS2 from your system.
+
+Download the matching prebuilt dependency archive from the [AstroMenace Windows dependencies releases](https://github.com/viewizard/astromenace-windows-prebuilt-dependencies/releases/tag/v3), then extract its folder into the project root, beside `CMakeLists.txt`:
+
+- 64-bit: `prebuilt_dep_mingw_64bit`
+- 32-bit: `prebuilt_dep_mingw_32bit`
+
+The compiler and dependency architectures must match. A 64-bit compiler cannot link the 32-bit libraries, or vice versa.
+
+### 3. Configure and build in VS Code
+
+1. In VS Code, choose **File > Open Folder** and select the directory containing `CMakeLists.txt`.
+2. Open the Command Palette with **Ctrl+Shift+P** and run **CMake: Select Configure Preset**.
+3. Select the preset matching your target architecture and build type:
+
+   | Preset | Target |
+   | --- | --- |
+   | `windows-release` | 64-bit Release |
+   | `windows-debug` | 64-bit Debug |
+   | `windows-32-release` | 32-bit Release |
+   | `windows-32-debug` | 32-bit Debug |
+
+4. Run **CMake: Configure**, then **CMake: Build**. The CMake Tools status bar also provides configure and build controls.
+
+The executable is written to the matching build directory, for example `build/windows-release/astromenace.exe` or `build/windows-32-release/astromenace.exe`. CMake places the required runtime DLLs and generated game data alongside the build output. The install destinations are the corresponding `bin/windows-*` directories if you choose to run the install target.
+
+For more on preset integration, see the [CMake Tools presets guide](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md).
 
 ## Build (macOS, Linux, BSD)
 
@@ -96,8 +80,18 @@ I'm interested to know whether this code can build and work as well on Linux or 
 
 ## Installation (Windows)
 
-The executable "astromenace.exe" will be generated in "*path to your project directory*/build/windows-release/" or "build/windows-debug/". To use it
-- first go to the original AstroMenace install directory, typically something like "C:\Program Files\Astromenace"
-- rename the original "astromenace.exe" to some temp name so you can get it back
-- copy your new version to the install directory.
+After building, find `astromenace.exe` in the selected build directory:
+
+- 64-bit Release: `build/windows-release/`
+- 64-bit Debug: `build/windows-debug/`
+- 32-bit Release: `build/windows-32-release/`
+- 32-bit Debug: `build/windows-32-debug/`
+
+To try it with an existing AstroMenace installation:
+
+1. Open the installation folder, commonly `C:\Program Files\AstroMenace`.
+2. Rename the installed `astromenace.exe` to something like `astromenace.old.exe` so you can restore it if you want.
+3. Copy the newly built `astromenace.exe` into the installation folder.
+
+Windows may require administrator approval if the game is installed under `C:\Program Files`.
 

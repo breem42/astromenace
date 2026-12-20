@@ -43,6 +43,44 @@
         "DEPS_PATH": "${sourceDir}/prebuilt_dep_mingw_64bit",
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/bin/windows-release"
       }
+    },
+    {
+      "name": "windows-32-debug",
+      "displayName": "Windows 32-bit Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-32-debug",
+      "environment": {
+        "PATH": "C:/msys64/mingw32/bin;C:/msys64/ucrt64/bin;C:/msys64/usr/bin;$penv{PATH}",
+        "TMP": "${sourceDir}/build",
+        "TEMP": "${sourceDir}/build",
+        "TMPDIR": "${sourceDir}/build"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "C:/msys64/mingw32/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "C:/msys64/mingw32/bin/g++.exe",
+        "DEPS_PATH": "${sourceDir}/prebuilt_dep_mingw_32bit",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/bin/windows-32-debug"
+      }
+    },
+    {
+      "name": "windows-32-release",
+      "displayName": "Windows 32-bit Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-32-release",
+      "environment": {
+        "PATH": "C:/msys64/mingw32/bin;C:/msys64/ucrt64/bin;C:/msys64/usr/bin;$penv{PATH}",
+        "TMP": "${sourceDir}/build",
+        "TEMP": "${sourceDir}/build",
+        "TMPDIR": "${sourceDir}/build"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "C:/msys64/mingw32/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "C:/msys64/mingw32/bin/g++.exe",
+        "DEPS_PATH": "${sourceDir}/prebuilt_dep_mingw_32bit",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/bin/windows-32-release"
+      }
     }
   ]
 }
